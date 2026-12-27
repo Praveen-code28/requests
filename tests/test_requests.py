@@ -2174,6 +2174,14 @@ class TestRequests:
         prep = r.prepare()
         assert "stuff=elixr" == prep.body
 
+    @pytest.mark.parametrize("decode_unicode", [False, True])
+    def test_response_iter_lines_without_chunk_size(self, decode_unicode):
+        response = requests.Response()
+        response.raw = io.BytesIO(b"first\nsecond\n")
+        response.encoding = "utf-8"
+        expected = ["first", "second"] if decode_unicode else [b"first", b"second"]
+        assert list(response.iter_lines(chunk_size=None, decode_unicode=decode_unicode)) == expected
+
     def test_response_iter_lines(self, httpbin):
         r = requests.get(httpbin("stream/4"), stream=True)
         assert r.status_code == 200
